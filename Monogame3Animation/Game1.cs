@@ -11,14 +11,18 @@ namespace Monogame3Animation
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
-        Texture2D tribbleCreamTexture, tribbleOrangeTexture, tribbleBrownTexture, tribbleGreyTexture, barricadedDoorTexture, houseTexture;
+        Texture2D tribbleCreamTexture, tribbleOrangeTexture, tribbleBrownTexture, tribbleGreyTexture, barricadedDoorTexture, houseTexture, tribbleIntroTexture;
         Rectangle window = new Rectangle(0, 0, 800, 600);
         Rectangle tribbleGreyRect, tribbleCreamRect, tribbleOrangeRect, tribbleBrownRect, backDrop;
         Vector2 tribbleGreySpeed, tribbleCreamSpeed, tribbleOrangeSpeed, tribbleBrownSpeed;
         SoundEffect tribbleCoo;
         Random generator = new Random();
-        
-
+        MouseState mouseState;
+        enum Screen
+        {
+            Intro, TribbleYard
+        }
+        Screen screen;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -33,6 +37,7 @@ namespace Monogame3Animation
             _graphics.PreferredBackBufferWidth = window.Width;
             _graphics.PreferredBackBufferHeight = window.Height;
             _graphics.ApplyChanges();
+            screen = Screen.Intro;
             tribbleGreyRect = new Rectangle(generator.Next(0,500), generator.Next(0,500), 100, 100);
             tribbleGreySpeed = new Vector2(40, 40);
             tribbleOrangeRect = new Rectangle(generator.Next(0, 500), generator.Next(0, 500), 100, 100);
@@ -59,6 +64,7 @@ namespace Monogame3Animation
             tribbleCoo = Content.Load<SoundEffect>("tribble_coo");
             barricadedDoorTexture = Content.Load<Texture2D>("barricadedDoor");
             houseTexture = Content.Load<Texture2D>("house");
+            tribbleIntroTexture = Content.Load<Texture2D>("tribble_intro");
 
             // TODO: use this.Content to load your game content here
         }
@@ -69,148 +75,161 @@ namespace Monogame3Animation
             {
                 Exit();
             }
-            tribbleGreyRect.X += (int)tribbleGreySpeed.X;
-            tribbleGreyRect.Y += (int)tribbleGreySpeed.Y;
-            tribbleCreamRect.X += (int)tribbleCreamSpeed.X;
-            tribbleCreamRect.Y += (int)tribbleCreamSpeed.Y;
-            tribbleOrangeRect.X += (int)tribbleOrangeSpeed.X;
-            tribbleOrangeRect.Y += (int)tribbleOrangeSpeed.Y;
-            tribbleBrownRect.X += (int)tribbleBrownSpeed.X;
-            tribbleBrownRect.Y += (int)tribbleBrownSpeed.Y;
-            int rng = new Random().Next(1, 15);
-            
-            if (tribbleGreyRect.Right > window.Width || tribbleGreyRect.Left < 0)
+            mouseState = Mouse.GetState();
+            if (screen == Screen.Intro)
             {
-                tribbleGreyRect.X = -1;
-                tribbleCoo.Play();
-                int coinflipG = new Random().Next(1, 3);
-                if (coinflipG == 1)
+                if (mouseState.LeftButton == ButtonState.Pressed)
                 {
-                    tribbleGreyRect.Width = (tribbleGreyRect.Width + rng + 1);
-                    tribbleGreyRect.Height = (tribbleGreyRect.Height + rng + 1);
-                }
-                if (coinflipG == 2)
-                {
-                    tribbleGreyRect.Width = (tribbleGreyRect.Width - rng);
-                    tribbleGreyRect.Height = (tribbleGreyRect.Height - rng);
-                }
-                
-            }
-            if (tribbleGreyRect.Bottom > window.Height || tribbleGreyRect.Top < 0)
-            {
-                tribbleGreyRect.Y = -1;
-                int coinflipG = new Random().Next(1, 3);
-                if (coinflipG == 1)
-                {
-                    tribbleGreyRect.Width = (tribbleGreyRect.Width + rng + 1);
-                    tribbleGreyRect.Height = (tribbleGreyRect.Height + rng + 1);
-                }
-                if (coinflipG == 2)
-                {
-                    tribbleGreyRect.Width = (tribbleGreyRect.Width - rng);
-                    tribbleGreyRect.Height = (tribbleGreyRect.Height - rng);
+                    screen = Screen.TribbleYard;
                 }
             }
-            if (tribbleCreamRect.Right > window.Width || tribbleCreamRect.Left < 0)
+            else if (screen == Screen.TribbleYard)
             {
-                tribbleCreamSpeed.X *= -1;
-                tribbleCoo.Play();
-                int coinflipC = new Random().Next(1, 3);
-                if (coinflipC == 1)
+
+                tribbleGreyRect.X += (int)tribbleGreySpeed.X;
+                tribbleGreyRect.Y += (int)tribbleGreySpeed.Y;
+                tribbleCreamRect.X += (int)tribbleCreamSpeed.X;
+                tribbleCreamRect.Y += (int)tribbleCreamSpeed.Y;
+                tribbleOrangeRect.X += (int)tribbleOrangeSpeed.X;
+                tribbleOrangeRect.Y += (int)tribbleOrangeSpeed.Y;
+                tribbleBrownRect.X += (int)tribbleBrownSpeed.X;
+                tribbleBrownRect.Y += (int)tribbleBrownSpeed.Y;
+                int rng = new Random().Next(1, 15);
+
+                if (tribbleGreyRect.Right > window.Width || tribbleGreyRect.Left < 0)
                 {
-                    tribbleCreamRect.Width = (tribbleCreamRect.Width + rng +1);
-                    tribbleCreamRect.Height = (tribbleCreamRect.Height + rng +1);
+                    tribbleGreyRect.X = -1;
+                    tribbleCoo.Play();
+                    int coinflipG = new Random().Next(1, 3);
+                    if (coinflipG == 1)
+                    {
+                        tribbleGreyRect.Width = (tribbleGreyRect.Width + rng + 1);
+                        tribbleGreyRect.Height = (tribbleGreyRect.Height + rng + 1);
+                    }
+                    if (coinflipG == 2)
+                    {
+                        tribbleGreyRect.Width = (tribbleGreyRect.Width - rng);
+                        tribbleGreyRect.Height = (tribbleGreyRect.Height - rng);
+                    }
+
                 }
-                if (coinflipC == 2)
+                if (tribbleGreyRect.Bottom > window.Height || tribbleGreyRect.Top < 0)
                 {
-                    tribbleCreamRect.Width = (tribbleCreamRect.Width - rng);
-                    tribbleCreamRect.Height = (tribbleCreamRect.Height - rng);
+                    tribbleGreyRect.Y = -1;
+                    int coinflipG = new Random().Next(1, 3);
+                    if (coinflipG == 1)
+                    {
+                        tribbleGreyRect.Width = (tribbleGreyRect.Width + rng + 1);
+                        tribbleGreyRect.Height = (tribbleGreyRect.Height + rng + 1);
+                    }
+                    if (coinflipG == 2)
+                    {
+                        tribbleGreyRect.Width = (tribbleGreyRect.Width - rng);
+                        tribbleGreyRect.Height = (tribbleGreyRect.Height - rng);
+                    }
+                }
+                if (tribbleCreamRect.Right > window.Width || tribbleCreamRect.Left < 0)
+                {
+                    tribbleCreamSpeed.X *= -1;
+                    tribbleCoo.Play();
+                    int coinflipC = new Random().Next(1, 3);
+                    if (coinflipC == 1)
+                    {
+                        tribbleCreamRect.Width = (tribbleCreamRect.Width + rng + 1);
+                        tribbleCreamRect.Height = (tribbleCreamRect.Height + rng + 1);
+                    }
+                    if (coinflipC == 2)
+                    {
+                        tribbleCreamRect.Width = (tribbleCreamRect.Width - rng);
+                        tribbleCreamRect.Height = (tribbleCreamRect.Height - rng);
+                    }
+                }
+                if (tribbleCreamRect.Bottom > window.Height || tribbleCreamRect.Top < 0)
+                {
+                    tribbleCreamSpeed.Y *= -1;
+                    tribbleCreamSpeed.X *= -1;
+                    tribbleCoo.Play();
+                    int coinflipC = new Random().Next(1, 3);
+                    if (coinflipC == 1)
+                    {
+                        tribbleCreamRect.Width = (tribbleCreamRect.Width + rng + 1);
+                        tribbleCreamRect.Height = (tribbleCreamRect.Height + rng + 1);
+                    }
+                    if (coinflipC == 2)
+                    {
+                        tribbleCreamRect.Width = (tribbleCreamRect.Width - rng);
+                        tribbleCreamRect.Height = (tribbleCreamRect.Height - rng);
+                    }
+                }
+                if (tribbleOrangeRect.Right > window.Width || tribbleOrangeRect.Left < 0)
+                {
+                    tribbleOrangeRect.X = generator.Next(0, 20);
+                    tribbleOrangeRect.Y = -generator.Next(0, 20);
+                    tribbleCoo.Play();
+                    tribbleCreamSpeed.X *= -1;
+                    tribbleCoo.Play();
+                    int coinflipO = new Random().Next(1, 3);
+                    if (coinflipO == 1)
+                    {
+                        tribbleOrangeRect.Width = (tribbleOrangeRect.Width + rng + 1);
+                        tribbleOrangeRect.Height = (tribbleOrangeRect.Height + rng + 1);
+                    }
+                    if (coinflipO == 2)
+                    {
+                        tribbleOrangeRect.Width = (tribbleOrangeRect.Width - rng);
+                        tribbleOrangeRect.Height = (tribbleOrangeRect.Height - rng);
+                    }
+                }
+                if (tribbleOrangeRect.Bottom > window.Height || tribbleOrangeRect.Top < 0)
+                {
+                    tribbleOrangeRect.Y = -generator.Next(0, 20);
+                    tribbleOrangeRect.X = generator.Next(0, 20);
+                    int coinflipO = new Random().Next(1, 3);
+                    if (coinflipO == 1)
+                    {
+                        tribbleOrangeRect.Width = (tribbleOrangeRect.Width + rng + 1);
+                        tribbleOrangeRect.Height = (tribbleOrangeRect.Height + rng + 1);
+                    }
+                    if (coinflipO == 2)
+                    {
+                        tribbleOrangeRect.Width = (tribbleOrangeRect.Width - rng);
+                        tribbleOrangeRect.Height = (tribbleOrangeRect.Height - rng);
+                    }
+                }
+                if (tribbleBrownRect.Right > window.Width || tribbleBrownRect.Left < 0)
+                {
+                    tribbleBrownSpeed.X *= -1;
+                    tribbleCoo.Play();
+                    int coinflipB = new Random().Next(1, 3);
+                    if (coinflipB == 1)
+                    {
+                        tribbleBrownRect.Width = (tribbleBrownRect.Width + rng + 1);
+                        tribbleBrownRect.Height = (tribbleBrownRect.Height + rng + 1);
+                    }
+                    if (coinflipB == 2)
+                    {
+                        tribbleBrownRect.Width = (tribbleBrownRect.Width - rng);
+                        tribbleBrownRect.Height = (tribbleBrownRect.Height - rng);
+                    }
+                }
+                if (tribbleBrownRect.Bottom > window.Height || tribbleBrownRect.Top < 0)
+                {
+                    tribbleBrownSpeed.Y *= -1;
+                    int coinflipB = new Random().Next(1, 3);
+                    if (coinflipB == 1)
+                    {
+                        tribbleBrownRect.Width = (tribbleBrownRect.Width + rng + 1);
+                        tribbleBrownRect.Height = (tribbleBrownRect.Height + rng + 1);
+                    }
+                    if (coinflipB == 2)
+                    {
+                        tribbleBrownRect.Width = (tribbleBrownRect.Width - rng);
+                        tribbleBrownRect.Height = (tribbleBrownRect.Height - rng);
+                    }
                 }
             }
-            if (tribbleCreamRect.Bottom > window.Height || tribbleCreamRect.Top < 0)
-            {
-                tribbleCreamSpeed.Y *= -1;
-                tribbleCreamSpeed.X *= -1;
-                tribbleCoo.Play();
-                int coinflipC = new Random().Next(1, 3);
-                if (coinflipC == 1)
-                {
-                    tribbleCreamRect.Width = (tribbleCreamRect.Width + rng +1);
-                    tribbleCreamRect.Height = (tribbleCreamRect.Height + rng +1);
-                }
-                if (coinflipC == 2)
-                {
-                    tribbleCreamRect.Width = (tribbleCreamRect.Width - rng);
-                    tribbleCreamRect.Height = (tribbleCreamRect.Height - rng);
-                }
-            }
-            if (tribbleOrangeRect.Right > window.Width || tribbleOrangeRect.Left < 0)
-            {
-                tribbleOrangeRect.X = generator.Next(0, 20);
-                tribbleOrangeRect.Y = -generator.Next(0, 20);
-                tribbleCoo.Play();
-                tribbleCreamSpeed.X *= -1;
-                tribbleCoo.Play();
-                int coinflipO = new Random().Next(1, 3);
-                if (coinflipO == 1)
-                {
-                    tribbleOrangeRect.Width = (tribbleOrangeRect.Width + rng +1);
-                    tribbleOrangeRect.Height = (tribbleOrangeRect.Height + rng +1);
-                }
-                if (coinflipO == 2)
-                {
-                    tribbleOrangeRect.Width = (tribbleOrangeRect.Width - rng);
-                    tribbleOrangeRect.Height = (tribbleOrangeRect.Height - rng);
-                }
-            }
-            if (tribbleOrangeRect.Bottom > window.Height || tribbleOrangeRect.Top < 0)
-            {
-                tribbleOrangeRect.Y = -generator.Next(0, 20);
-                tribbleOrangeRect.X = generator.Next(0, 20);
-                int coinflipO = new Random().Next(1, 3);
-                if (coinflipO == 1)
-                {
-                    tribbleOrangeRect.Width = (tribbleOrangeRect.Width + rng +1);
-                    tribbleOrangeRect.Height = (tribbleOrangeRect.Height + rng +1);
-                }
-                if (coinflipO == 2)
-                {
-                    tribbleOrangeRect.Width = (tribbleOrangeRect.Width - rng);
-                    tribbleOrangeRect.Height = (tribbleOrangeRect.Height - rng);
-                }
-            }
-            if (tribbleBrownRect.Right > window.Width || tribbleBrownRect.Left < 0)
-            {
-                tribbleBrownSpeed.X *= -1;
-                tribbleCoo.Play();
-                int coinflipB = new Random().Next(1, 3);
-                if (coinflipB == 1)
-                {
-                    tribbleBrownRect.Width = (tribbleBrownRect.Width + rng +1);
-                    tribbleBrownRect.Height = (tribbleBrownRect.Height + rng +1);
-                }
-                if (coinflipB == 2)
-                {
-                    tribbleBrownRect.Width = (tribbleBrownRect.Width - rng);
-                    tribbleBrownRect.Height = (tribbleBrownRect.Height - rng);
-                }
-            }
-            if (tribbleBrownRect.Bottom > window.Height || tribbleBrownRect.Top < 0)
-            {
-                tribbleBrownSpeed.Y *= -1;
-                int coinflipB = new Random().Next(1, 3);
-                if (coinflipB == 1)
-                {
-                    tribbleBrownRect.Width = (tribbleBrownRect.Width + rng + 1);
-                    tribbleBrownRect.Height = (tribbleBrownRect.Height + rng + 1);
-                }
-                if (coinflipB == 2)
-                {
-                    tribbleBrownRect.Width = (tribbleBrownRect.Width - rng);
-                    tribbleBrownRect.Height = (tribbleBrownRect.Height - rng);
-                }
-            }
-            
+
+
 
 
             // TODO: Add your update logic here
@@ -222,11 +241,20 @@ namespace Monogame3Animation
         {
             GraphicsDevice.Clear(Color.Black);
             _spriteBatch.Begin();
-            _spriteBatch.Draw(barricadedDoorTexture, backDrop, Color.White);
-            _spriteBatch.Draw(tribbleGreyTexture, tribbleGreyRect, Color.White);
-            _spriteBatch.Draw(tribbleCreamTexture, tribbleCreamRect, Color.White);
-            _spriteBatch.Draw(tribbleOrangeTexture, tribbleOrangeRect, Color.White);
-            _spriteBatch.Draw(tribbleBrownTexture, tribbleBrownRect, Color.White);
+            if (screen == Screen.Intro)
+            {
+                _spriteBatch.Draw(tribbleIntroTexture, backDrop, Color.White);
+            }
+            else if (screen == Screen.TribbleYard)
+            {
+
+                _spriteBatch.Draw(barricadedDoorTexture, backDrop, Color.White);
+                _spriteBatch.Draw(tribbleGreyTexture, tribbleGreyRect, Color.White);
+                _spriteBatch.Draw(tribbleCreamTexture, tribbleCreamRect, Color.White);
+                _spriteBatch.Draw(tribbleOrangeTexture, tribbleOrangeRect, Color.White);
+                _spriteBatch.Draw(tribbleBrownTexture, tribbleBrownRect, Color.White);
+            }
+
             _spriteBatch.End();
             
 
