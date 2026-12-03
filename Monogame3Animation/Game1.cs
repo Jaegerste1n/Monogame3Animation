@@ -11,16 +11,17 @@ namespace Monogame3Animation
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
-        Texture2D tribbleCreamTexture, tribbleOrangeTexture, tribbleBrownTexture, tribbleGreyTexture, barricadedDoorTexture, houseTexture, tribbleIntroTexture;
+        Texture2D tribbleCreamTexture, tribbleOrangeTexture, tribbleBrownTexture, tribbleGreyTexture, barricadedDoorTexture, houseTexture, tribbleIntroTexture, boomTexture;
         Rectangle window = new Rectangle(0, 0, 800, 600);
         Rectangle tribbleGreyRect, tribbleCreamRect, tribbleOrangeRect, tribbleBrownRect, backDrop;
         Vector2 tribbleGreySpeed, tribbleCreamSpeed, tribbleOrangeSpeed, tribbleBrownSpeed;
-        SoundEffect tribbleCoo;
+        SoundEffect tribbleCoo, explosion;
         Random generator = new Random();
         MouseState mouseState;
+        SpriteFont introText;
         enum Screen
         {
-            Intro, TribbleYard
+            Intro, TribbleYard, End
         }
         Screen screen;
         public Game1()
@@ -62,9 +63,12 @@ namespace Monogame3Animation
             tribbleOrangeTexture = Content.Load<Texture2D>("tribbleOrange");
             tribbleBrownTexture = Content.Load<Texture2D>("tribbleBrown");
             tribbleCoo = Content.Load<SoundEffect>("tribble_coo");
+            explosion = Content.Load<SoundEffect>("explosion");
             barricadedDoorTexture = Content.Load<Texture2D>("barricadedDoor");
             houseTexture = Content.Load<Texture2D>("house");
+            boomTexture = Content.Load<Texture2D>("boom");
             tribbleIntroTexture = Content.Load<Texture2D>("tribble_intro");
+            introText = Content.Load<SpriteFont>("introText");
 
             // TODO: use this.Content to load your game content here
         }
@@ -85,7 +89,11 @@ namespace Monogame3Animation
             }
             else if (screen == Screen.TribbleYard)
             {
-
+                if (mouseState.RightButton == ButtonState.Pressed)
+                {
+                    screen = Screen.End;
+                    explosion.Play();
+                }
                 tribbleGreyRect.X += (int)tribbleGreySpeed.X;
                 tribbleGreyRect.Y += (int)tribbleGreySpeed.Y;
                 tribbleCreamRect.X += (int)tribbleCreamSpeed.X;
@@ -243,7 +251,14 @@ namespace Monogame3Animation
             _spriteBatch.Begin();
             if (screen == Screen.Intro)
             {
-                _spriteBatch.Draw(tribbleIntroTexture, backDrop, Color.White);
+                _spriteBatch.Draw(tribbleIntroTexture, backDrop, Color.DarkRed);
+                _spriteBatch.DrawString(introText, "LMB to sell out your neighbor's position to the dastardly Tribbles!", new Vector2(170, 250), Color.White);
+            }
+            else if (screen == Screen.End)
+            {
+                _spriteBatch.Draw(boomTexture, backDrop, Color.White);
+                
+                _spriteBatch.DrawString(introText, "You decided to bomb your neighbor's home. Good work!", new Vector2(170, 20), Color.White);
             }
             else if (screen == Screen.TribbleYard)
             {
